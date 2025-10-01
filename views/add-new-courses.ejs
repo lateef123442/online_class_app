@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EduAdmin - Add New Course & Assignment</title>
+  <style>
+    :root {
+      --primary-color: #4f46e5;
+      --secondary-color: #6366f1;
+      --accent-color: #10b981;
+      --warning-color: #f59e0b;
+      --danger-color: #ef4444;
+      --dark-color: #1f2937;
+      --light-color: #f9fafb;
+      --gray-color: #6b7280;
+      --border-color: #e5e7eb;
+      --shadow-color: rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f8fafc;
+      color: var(--dark-color);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      display: flex;
+      min-height: 100vh;
+      background: var(--light-color);
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      padding: 20px;
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+      transition: transform 0.3s ease;
+      z-index: 1000;
+      box-shadow: 2px 0 8px var(--shadow-color);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      padding: 20px 0;
+      margin-bottom: 30px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .logo-icon {
+      width: 44px;
+      height: 44px;
+      background: white;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 14px;
+      font-weight: 700;
+      color: var(--primary-color);
+      font-size: 1.5rem;
+      user-select: none;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    .logo-text {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      user-select: none;
+    }
+
+    .nav-menu {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .nav-item {
+      margin-bottom: 12px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      padding: 14px 18px;
+      text-decoration: none;
+      color: rgba(255, 255, 255, 0.95);
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: background 0.3s ease, color 0.3s ease;
+      user-select: none;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+    }
+
+    .nav-icon {
+      margin-right: 14px;
+      width: 22px;
+      text-align: center;
+      font-size: 1.2rem;
+      user-select: none;
+    }
+
+    /* Main Content Styles */
+    .main-content {
+      flex: 1;
+      margin-left: 280px;
+      padding: 40px 40px 60px;
+      overflow-y: auto;
+      background: var(--light-color);
+      min-height: 100vh;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      margin-bottom: 40px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .page-title {
+      font-size: 2.25rem;
+      font-weight: 700;
+      color: var(--dark-color);
+      letter-spacing: 0.02em;
+      user-select: none;
+    }
+
+    .user-menu {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 1rem;
+      color: var(--dark-color);
+      user-select: none;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: default;
+      font-weight: 600;
+      color: var(--dark-color);
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--primary-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+      user-select: none;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      text-transform: uppercase;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.8rem;
+      cursor: pointer;
+      color: var(--dark-color);
+      user-select: none;
+    }
+
+    @media (max-width: 1024px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding: 30px 20px 40px;
+      }
+
+      .sidebar.active {
+        transform: translateX(0);
+      }
+
+      .menu-toggle {
+        display: block;
+      }
+    }
+
+    /* Tabs */
+    .tabs {
+      max-width: 700px;
+      margin: 0 auto 40px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px var(--shadow-color);
+      display: flex;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 16px 0;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: var(--gray-color);
+      background: var(--light-color);
+      border-bottom: 3px solid transparent;
+      transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .tab:hover {
+      background: var(--primary-color);
+      color: white;
+    }
+
+    .tab.active {
+      background: white;
+      color: var(--primary-color);
+      border-bottom: 3px solid var(--primary-color);
+      cursor: default;
+      box-shadow: inset 0 -3px 0 var(--primary-color);
+    }
+
+    /* Form Styles */
+    form {
+      background: white;
+      padding: 40px 40px 50px;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px var(--shadow-color);
+      max-width: 700px;
+      margin: 0 auto;
+      transition: box-shadow 0.3s ease;
+    }
+
+    form:hover {
+      box-shadow: 0 8px 28px rgba(0,0,0,0.15);
+    }
+
+    form h2 {
+      margin-bottom: 30px;
+      font-weight: 700;
+      color: var(--dark-color);
+      font-size: 1.8rem;
+      border-bottom: 2px solid var(--primary-color);
+      padding-bottom: 8px;
+      user-select: none;
+    }
+
+    .form-group {
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 700;
+      color: var(--dark-color);
+      font-size: 1.05rem;
+      user-select: none;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select,
+    input[type="file"],
+    input[type="datetime-local"] {
+      width: 100%;
+      padding: 12px 18px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 12px;
+      font-size: 1rem;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      resize: vertical;
+      font-family: inherit;
+      color: var(--dark-color);
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    textarea:focus,
+    select:focus,
+    input[type="file"]:focus,
+    input[type="datetime-local"]:focus {
+      border-color: var(--primary-color);
+      outline: none;
+      box-shadow: 0 0 8px var(--primary-color);
+    }
+
+    textarea {
+      min-height: 100px;
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+
+    .btn {
+      padding: 14px 28px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1.15rem;
+      font-weight: 700;
+      background: var(--primary-color);
+      color: white;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+      user-select: none;
+      display: inline-block;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+    }
+
+    .btn:hover {
+      background: var(--secondary-color);
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.6);
+    }
+
+    /* Assignment Questions */
+    #questionsContainer {
+      margin-top: 15px;
+      margin-bottom: 20px;
+    }
+
+    .question-block {
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 15px 20px;
+      margin-bottom: 15px;
+      background: #fafafa;
+      position: relative;
+    }
+
+    .question-block label {
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .question-block input[type="text"] {
+      margin-bottom: 10px;
+    }
+
+    .remove-question-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--danger-color);
+      border: none;
+      color: white;
+      font-weight: 700;
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.3s ease;
+    }
+
+    .remove-question-btn:hover {
+      background: #b91c1c;
+    }
+
+    .add-question-btn {
+      background: var(--accent-color);
+      border: none;
+      color: white;
+      font-weight: 700;
+      border-radius: 12px;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-size: 1rem;
+      margin-bottom: 25px;
+      transition: background 0.3s ease;
+      user-select: none;
+    }
+
+    .add-question-btn:hover {
+      background: #0f766e;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .search-input {
+        width: 180px;
+      }
+
+      .header {
+        flex-direction: column;
+        gap: 20px;
+        align-items: flex-start;
+      }
+
+      .user-menu {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      form {
+        padding: 30px 25px 40px;
+        max-width: 100%;
+      }
+
+      .tabs {
+        max-width: 100%;
+        flex-direction: column;
+      }
+
+      .tab {
+        border-bottom: none;
+        border-right: 3px solid transparent;
+        padding: 14px 0;
+      }
+
+      .tab.active {
+        border-right: 3px solid var(--primary-color);
+        border-bottom: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Sidebar -->
+    <aside class="sidebar" aria-label="Sidebar Navigation">
+      <div class="logo" aria-label="Mudrazat Logo">
+        <div class="logo-icon" aria-hidden="true">M</div>
+        <div class="logo-text">Mudrazat</div>
+      </div>
+
+      <ul class="nav-menu" role="menu">
+        <li class="nav-item" role="none">
+            <a href="admin-dashboard" class="nav-link" role="menuitem" tabindex="0">
+                <span class="nav-icon" aria-hidden="true">📊</span>
+                Dashboard
+            </a>
+        </li>
+        <li class="nav-item" role="none">
+            <a href="admin-student" class="nav-link" role="menuitem" tabindex="0">
+                <span class="nav-icon" aria-hidden="true">👥</span>
+                Students
+            </a>
+        </li>
+        <li class="nav-item" role="none">
+            <a href="admin-instructors" class="nav-link" role="menuitem" tabindex="0">
+                <span class="nav-icon" aria-hidden="true">🎓</span>
+                Instructors
+            </a>
+        </li>
+        <li class="nav-item" role="none">
+            <a href="admin-courses" class="nav-link active" role="menuitem" tabindex="0" aria-current="page">
+                <span class="nav-icon" aria-hidden="true">📚</span>
+                Courses
+            </a>
+        </li>
+        <li class="nav-item" role="none">
+            <a href="admin-analysics" class="nav-link" role="menuitem" tabindex="0">
+                <span class="nav-icon" aria-hidden="true">📈</span>
+                Analytics
+            </a>
+        </li>
+        <li class="nav-item" role="none">
+            <a href="admin-setting" class="nav-link" role="menuitem" tabindex="0">
+                <span class="nav-icon" aria-hidden="true">⚙️</span>
+                Settings
+            </a>
+        </li>
+    </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" role="main" aria-labelledby="page-title">
+      <!-- Header -->
+      <div class="header">
+        <h1 class="page-title" id="page-title">Add New Course & Assignment</h1>
+        <div class="user-menu" aria-label="User  menu">
+          <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+          <!--<div class="search-bar">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input type="text" class="search-input" placeholder="Search courses..." aria-label="Search courses" />
+          </div>-->
+          <div class="user-profile" aria-label="User  profile">
+            <div class="avatar" aria-hidden="true">user</div>
+            <span><%= firstname %> <%= lastname %></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <nav class="tabs" role="tablist" aria-label="Add Course and Assignment Tabs">
+        <button class="tab active" role="tab" aria-selected="true" aria-controls="tab-course" id="tab-btn-course" tabindex="0">Add Course</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="tab-assignment" id="tab-btn-assignment" tabindex="-1">Add Assignment</button>
+      </nav>
+
+      <!-- Tab Panels -->
+      <form id="combinedForm" action="/admin-courses/add" method="POST" aria-describedby="form-instructions-course">
+        <!-- Course Tab Panel -->
+        <section id="tab-course" role="tabpanel" aria-labelledby="tab-btn-course">
+          <h2>Course Details</h2>
+          <!-- Course fields -->
+          <div class="form-group">
+            <label for="title">Course Title *</label>
+            <input type="text" id="title" name="title" required />
+          </div>
+          <div class="form-group">
+            <label for="description">Course Description *</label>
+            <textarea id="description" name="description" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="video">Course Video (optional)</label>
+            <input type="file" id="video" name="video" accept="video/*" />
+          </div>
+          <div class="form-group">
+            <label for="image">Course Image (optional)</label>
+            <input type="file" id="image" name="image" accept="image/*" />
+          </div>
+          <div class="form-group">
+            <label for="audio">Course Audio (optional)</label>
+            <input type="file" id="audio" name="audio" accept="audio/*" />
+          </div>
+          <div class="form-group">
+            <label for="file">Course Document (PDF) *</label>
+            <input type="file" id="file" name="file" accept="application/pdf" required />
+          </div>
+        </section>
+      
+        <!-- Assignment Tab Panel -->
+        <section id="tab-assignment" role="tabpanel" aria-labelledby="tab-btn-assignment" hidden>
+          <h2>Add Objective Assignment</h2>
+          <div class="form-group">
+            <label for="assignmentTitle">Assignment Title *</label>
+            <input type="text" id="assignmentTitle" name="assignmentTitle" />
+          </div>
+          <div class="form-group">
+            <label for="dueDate">Due Date *</label>
+            <input type="datetime-local" id="dueDate" name="dueDate" />
+          </div>
+          <div class="form-group">
+            <label for="assignmentDescription">Description</label>
+            <textarea id="assignmentDescription" name="assignmentDescription"></textarea>
+          </div>
+          <h3>Objective Questions</h3>
+          <div id="questionsContainer" aria-live="polite" aria-relevant="additions removals"></div>
+          <button type="button" id="addQuestionBtn" class="add-question-btn">+ Add Question</button>
+        </section>
+      
+        <!-- Hidden input to hold serialized assignment JSON -->
+        <input type="hidden" name="assignment" id="assignmentJson" />
+      
+        <a href="admin-courses/add"><button type="submit" class="btn">Save Course & Assignment</button></a>
+        <div id="message" role="alert" aria-live="polite"></div>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    // Tabs toggle (unchanged)
+    const tabs = document.querySelectorAll('.tab');
+    const tabPanels = {
+      'tab-btn-course': document.getElementById('tab-course'),
+      'tab-btn-assignment': document.getElementById('tab-assignment')
+    };
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+          t.setAttribute('tabindex', '-1');
+          tabPanels[t.id].hidden = true;
+        });
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+        tab.setAttribute('tabindex', '0');
+        tabPanels[tab.id].hidden = false;
+        tab.focus();
+      });
+    });
+  
+    // Questions management (unchanged)
+    const addQuestionBtn = document.getElementById('addQuestionBtn');
+    const questionsContainer = document.getElementById('questionsContainer');
+  
+    function createQuestionBlock(index) {
+      const div = document.createElement('div');
+      div.className = 'question-block';
+      div.setAttribute('data-index', index);
+      div.innerHTML = `
+        <label for="question-${index}">Question ${index + 1} <span style="color: red;">*</span></label>
+        <input type="text" id="question-${index}" name="questions[${index}][text]" placeholder="Enter question text" required aria-required="true" />
+        <label for="optionA-${index}">Option A <span style="color: red;">*</span></label>
+        <input type="text" id="optionA-${index}" name="questions[${index}][optionA]" placeholder="Option A" required aria-required="true" />
+        <label for="optionB-${index}">Option B <span style="color: red;">*</span></label>
+        <input type="text" id="optionB-${index}" name="questions[${index}][optionB]" placeholder="Option B" required aria-required="true" />
+        <label for="optionC-${index}">Option C <span style="color: red;">*</span></label>
+        <input type="text" id="optionC-${index}" name="questions[${index}][optionC]" placeholder="Option C" required aria-required="true" />
+        <label for="optionD-${index}">Option D <span style="color: red;">*</span></label>
+        <input type="text" id="optionD-${index}" name="questions[${index}][optionD]" placeholder="Option D" required aria-required="true" />
+        <label for="correct-${index}">Correct Answer <span style="color: red;">*</span></label>
+        <select id="correct-${index}" name="questions[${index}][correct]" required aria-required="true">
+          <option value="" disabled selected>Select correct option</option>
+          <option value="A">Option A</option>
+          <option value="B">Option B</option>
+          <option value="C">Option C</option>
+          <option value="D">Option D</option>
+        </select>
+        <button type="button" class="remove-question-btn" aria-label="Remove Question ${index + 1}">&times;</button>
+      `;
+      div.querySelector('.remove-question-btn').addEventListener('click', () => {
+        div.remove();
+        updateQuestionLabels();
+      });
+      return div;
+    }
+  
+    function updateQuestionLabels() {
+      const questionBlocks = questionsContainer.querySelectorAll('.question-block');
+      questionBlocks.forEach((block, idx) => {
+        block.setAttribute('data-index', idx);
+        block.querySelector('label[for^="question-"]').textContent = `Question ${idx + 1} *`;
+        block.querySelector('label[for^="question-"]').setAttribute('for', `question-${idx}`);
+        block.querySelector('input[id^="question-"]').id = `question-${idx}`;
+        block.querySelector('input[id^="question-"]').name = `questions[${idx}][text]`;
+  
+        ['A', 'B', 'C', 'D'].forEach(option => {
+          const label = block.querySelector(`label[for^="option${option}-"]`);
+          const input = block.querySelector(`input[id^="option${option}-"]`);
+          label.textContent = `Option ${option} *`;
+          label.setAttribute('for', `option${option}-${idx}`);
+          input.id = `option${option}-${idx}`;
+          input.name = `questions[${idx}][option${option}]`;
+        });
+  
+        const correctLabel = block.querySelector('label[for^="correct-"]');
+        const correctSelect = block.querySelector('select[id^="correct-"]');
+        correctLabel.setAttribute('for', `correct-${idx}`);
+        correctSelect.id = `correct-${idx}`;
+        correctSelect.name = `questions[${idx}][correct]`;
+  
+        const removeBtn = block.querySelector('.remove-question-btn');
+        removeBtn.setAttribute('aria-label', `Remove Question ${idx + 1}`);
+      });
+    }
+  
+    addQuestionBtn.addEventListener('click', () => {
+      const index = questionsContainer.children.length;
+      const questionBlock = createQuestionBlock(index);
+      questionsContainer.appendChild(questionBlock);
+      questionBlock.querySelector('input, select').focus();
+    });
+  
+    // Add one question by default
+    addQuestionBtn.click();
+  
+    // SINGLE Form submission handler (replaces both old ones)
+    const combinedForm = document.getElementById('combinedForm');
+    const messageDiv = document.getElementById('message');
+  
+    combinedForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      messageDiv.textContent = '';
+      messageDiv.style.color = 'black';
+  
+      // Validate course fields (unchanged)
+      const title = combinedForm.title.value.trim();
+      const description = combinedForm.description.value.trim();
+      if (!title) {
+        messageDiv.textContent = 'Course title is required.';
+        messageDiv.style.color = 'red';
+        return;
+      }
+      if (!description) {
+        messageDiv.textContent = 'Course description is required.';
+        messageDiv.style.color = 'red';
+        return;
+      }
+      if (!combinedForm.file.files.length) {
+        messageDiv.textContent = 'Course document PDF is required.';
+        messageDiv.style.color = 'red';
+        return;
+      }
+  
+      // Validate and gather assignment fields
+      const assignmentTitle = combinedForm.assignmentTitle.value.trim();
+      const dueDate = combinedForm.dueDate.value;
+      const assignmentDescription = combinedForm.assignmentDescription.value.trim();
+  
+      let questions = [];
+      let hasAssignment = false;
+      if (assignmentTitle || dueDate || questionsContainer.children.length > 0) {
+        hasAssignment = true;
+        if (!assignmentTitle) {
+          messageDiv.textContent = 'Assignment title is required if adding assignment.';
+          messageDiv.style.color = 'red';
+          return;
+        }
+        if (!dueDate) {
+          messageDiv.textContent = 'Assignment due date is required if adding assignment.';
+          messageDiv.style.color = 'red';
+          return;
+        }
+        if (questionsContainer.children.length === 0) {
+          messageDiv.textContent = 'Please add at least one question for the assignment.';
+          messageDiv.style.color = 'red';
+          return;
+        }
+  
+        // Gather questions data
+        const questionBlocks = questionsContainer.querySelectorAll('.question-block');
+        for (const block of questionBlocks) {
+          const idx = block.getAttribute('data-index');
+          const text = block.querySelector(`#question-${idx}`).value.trim();
+          const optionA = block.querySelector(`#optionA-${idx}`).value.trim();
+          const optionB = block.querySelector(`#optionB-${idx}`).value.trim();
+          const optionC = block.querySelector(`#optionC-${idx}`).value.trim();
+          const optionD = block.querySelector(`#optionD-${idx}`).value.trim();
+          const correct = block.querySelector(`#correct-${idx}`).value;
+  
+          if (!text || !optionA || !optionB || !optionC || !optionD || !correct) {
+            messageDiv.textContent = 'Please fill all question fields and select the correct answer.';
+            messageDiv.style.color = 'red';
+            return;
+          }
+  
+          questions.push({ text, optionA, optionB, optionC, optionD, correct });
+        }
+      }
+  
+      // Prepare FormData
+      const formData = new FormData();
+      formData.append('title', title);
+      formData.append('description', description);
+      if (combinedForm.video.files.length) formData.append('video', combinedForm.video.files[0]);
+      if (combinedForm.audio.files.length) formData.append('audio', combinedForm.audio.files[0]);
+      formData.append('file', combinedForm.file.files[0]);
+  
+      // Append assignment JSON (FIXED KEYS BELOW)
+      if (hasAssignment) {
+        const assignmentData = {
+          assignmentTitle,  // <-- FIXED: Use 'assignmentTitle' (matches backend)
+          assignmentDescription,  // <-- FIXED: Use 'assignmentDescription' (matches backend)
+          dueDate,
+          questions
+        };
+        formData.append('assignment', JSON.stringify(assignmentData));
+        console.log('Sending assignment JSON:', assignmentData);  // Debug log
+      } else {
+        formData.append('assignment', '');  // Explicit empty to skip backend logic
+      }
+  
+      try {
+        messageDiv.textContent = 'Saving...';
+        messageDiv.style.color = 'black';
+  
+        const response = await fetch('/admin-courses/add', {
+          method: 'POST',
+          body: formData
+        });
+  
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(errorText || 'Failed to save course and assignment.');
+        }
+  
+        const result = await response.text();  // Or .json() if backend sends JSON
+        messageDiv.textContent = 'Course and assignment saved successfully!';
+        messageDiv.style.color = 'green';
+  
+        // Reset form
+        combinedForm.reset();
+        questionsContainer.innerHTML = '';
+        addQuestionBtn.click();
+        document.getElementById('tab-btn-course').click();
+  
+      } catch (error) {
+        console.error('Submit error:', error);  // Debug log
+        messageDiv.textContent = error.message;
+        messageDiv.style.color = 'red';
+      }
+    });
+  </script>
+</body>
+</html>

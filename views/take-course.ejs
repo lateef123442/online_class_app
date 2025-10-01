@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= course.title || 'Course' %> - Mudrazat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --warning: #ef4444;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray: #64748b;
+        }
+
+        body {
+            background: #f1f5f9;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 280px;
+            background: white;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: var(--gray);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: #f8fafc;
+            color: var(--primary);
+            border-left-color: var(--primary);
+        }
+
+        .nav-item i {
+            width: 24px;
+            margin-right: 12px;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: var(--primary);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+
+        .user-email {
+            color: var(--gray);
+            font-size: 0.8rem;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 20px;
+            transition: margin-left 0.3s ease;
+        }
+
+        /* Course Header (Adapted for Detail Page) */
+        .course-header {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .course-info h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .course-meta {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            background: var(--light);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            flex: 1;
+            max-width: 200px;
+        }
+
+        .progress-fill {
+            background: var(--secondary);
+            height: 100%;
+            transition: width 0.3s ease;
+            width: <%= progress || 0 %>%;  /* Dynamic from backend */
+        }
+
+        .complete-btn {
+            background: var(--secondary);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .complete-btn:hover {
+            background: #059669;
+        }
+
+        /* Course Description */
+        .course-description {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Content Tabs */
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 12px 12px 0 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 0;
+            overflow: hidden;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 16px;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: var(--light);
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 0 0 12px 12px;
+            padding: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Media Section */
+        .media-section {
+            text-align: center;
+        }
+
+        .media-player {
+            max-width: 100%;
+            width: 800px;
+            margin: 0 auto;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        video, audio, iframe {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        audio {
+            height: 60px;
+        }
+
+        .download-btn {
+            background: var(--primary);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 16px;
+            transition: background 0.3s ease;
+            font-weight: 500;
+        }
+
+        .download-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .empty-media {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray);
+        }
+
+        .empty-media i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* Assignments Styles */
+        .assignments-section {
+            text-align: left;
+        }
+
+        .assignments-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        .assignments-table th,
+        .assignments-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .assignments-table th {
+            background: var(--light);
+            font-weight: 600;
+            color: var(--gray);
+        }
+
+        .status {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--accent);
+        }
+
+        .status-submitted {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--secondary);
+        }
+
+        .status-overdue {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--warning);
+        }
+
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin-right: 8px;
+            margin-bottom: 4px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-accent {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-accent:hover {
+            background: #059669;
+        }
+
+        .empty-assignments {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray);
+        }
+
+        .empty-assignments i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        /* Mobile Menu Toggle */
+        .mobile-menu-btn {
+            display: none;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            cursor: pointer;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        /* Responsive Design (Same as List Page) */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .course-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .course-meta {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 16px;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                border-bottom: none;
+                border-right: 3px solid transparent;
+            }
+
+            .tab-btn.active {
+                border-right-color: var(--primary);
+            }
+
+            .media-player {
+                width: 100%;
+            }
+
+            .assignments-table {
+                font-size: 0.9rem;
+            }
+
+            .assignments-table th,
+            .assignments-table td {
+                padding: 8px 4px;
+            }
+
+            .btn {
+                padding: 4px 8px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Student Sidebar (Identical to List Page) -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h1><i class="fas fa-graduation-cap"></i> Mudrazat</h1>
+            </div>
+            <a href="/student.html" class="nav-item">
+                <i class="fas fa-home"></i>
+                Dashboard
+            </a>
+
+            <a href="/my-course.html" class="nav-item active">
+                <i class="fas fa-book"></i>
+                Courses
+            </a>
+
+            <a href="/assignment.html" class="nav-item">
+                <i class="fas fa-tasks"></i>
+                Assignments
+            </a>
+
+            <a href="/grade.html" class="nav-item">
+                <i class="fas fa-chart-bar"></i>
+                Grades
+            </a>
+
+            <a href="/profile.html" class="nav-item">
+                <i class="fas fa-user"></i>
+                Profile
+            </a>
+
+            <a href="/settings.html" class="nav-item">
+                <i class="fas fa-cog"></i>
+                Settings
+            </a>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar"><%= firstname.charAt(0).toUpperCase() + lastname.charAt(0).toUpperCase() %></div>
+                    <div class="user-info">
+                        <div class="user-name"><%= firstname %> <%= lastname %></div>
+                        <div class="user-email"><%= email %></div>
+                    </div>
+                    <a href="/logout" class="text-gray-400 hover:text-red-500">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <button class="mobile-menu-btn" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <!-- Course Header (Adapted) -->
+            <div class="course-header">
+                <div class="course-info">
+                    <h1><%= course.title || 'Untitled Course' %></h1>
+                    <div class="course-meta">
+                        <span><i class="fas fa-user"></i> <%= course.teacher_full_name || 'Unknown Teacher' %></span>
+                        <span><i class="fas fa-calendar"></i> Enrolled on <%= new Date(course.created_at).toLocaleDateString() %></span>
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                        <span><%= progress || 0 %>% Complete</span>
+                    </div>
+                </div>
+                <button class="complete-btn" onclick="markComplete()">Mark as Complete</button>
+            </div>
+
+            <!-- Course Description -->
+            <div class="course-description">
+                <h2><i class="fas fa-info-circle"></i> Description</h2>
+                <p><%= course.description || 'No description available.' %></p>
+            </div>
+
+            <!-- Content Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('video')">
+                    <i class="fas fa-video"></i> Video Lectures
+                </button>
+                <button class="tab-btn" onclick="switchTab('audio')">
+                    <i class="fas fa-volume-up"></i> Audio Lectures
+                </button>
+                <button class="tab-btn" onclick="switchTab('pdf')">
+                    <i class="fas fa-file-pdf"></i> PDF Materials
+                </button>
+                <button class="tab-btn" onclick="switchTab('assignments')">
+                    <i class="fas fa-tasks"></i> Assignments
+                </button>
+            </div>
+
+            <!-- Video Tab (Updated Conditional) -->
+<div id="video" class="tab-content active">
+    <div class="media-section">
+        <% if (course.video && course.video.length > 0) { %>
+            <video class="media-player" controls preload="metadata">
+                <source src="/course/<%= course.id %>/video" type="video/mp4">
+                <p>Your browser does not support the video tag. <a href="/course/<%= course.id %>/video" download>Download video</a>.</p>
+            </video>
+            <a href="/course/<%= course.id %>/video" class="download-btn" download><i class="fas fa-download"></i> Download Video</a>
+        <% } else { %>
+            <div class="empty-media">
+                <i class="fas fa-video"></i>
+                <h3>Video Content Not Available</h3>
+                <p>Video lectures will be added soon. Check back later!</p>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<!-- Audio Tab (Updated) -->
+<div id="audio" class="tab-content">
+    <div class="media-section">
+        <% if (course.audio && course.audio.length > 0) { %>
+            <audio class="media-player" controls>
+                <source src="/course/<%= course.id %>/audio" type="audio/mpeg">
+                <p>Your browser does not support the audio element. <a href="/course/<%= course.id %>/audio" download>Download audio</a>.</p>
+            </audio>
+            <a href="/course/<%= course.id %>/audio" class="download-btn" download><i class="fas fa-download"></i> Download Audio</a>
+        <% } else { %>
+            <div class="empty-media">
+                <i class="fas fa-volume-up"></i>
+                <h3>Audio Content Not Available</h3>
+                <p>Audio lectures will be added soon. Check back later!</p>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<!-- PDF Tab (Updated; assumes 'file' is PDF BLOB) -->
+<div id="pdf" class="tab-content">
+    <div class="media-section">
+        <% if (course.file && course.file.length > 0) { %>
+            <iframe class="media-player" src="/course/<%= course.id %>/pdf#toolbar=0&navpanes=0&scrollbar=0" title="Course PDF"></iframe>
+            <a href="/course/<%= course.id %>/pdf" class="download-btn" download><i class="fas fa-download"></i> Download PDF</a>
+        <% } else { %>
+            <div class="empty-media">
+                <i class="fas fa-file-pdf"></i>
+                <h3>PDF Materials Not Available</h3>
+                <p>PDF documents will be added soon. Check back later!</p>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+            <!-- Assignments Tab -->
+            <div id="assignments" class="tab-content">
+                <div class="assignments-section">
+                    <h2><i class="fas fa-tasks"></i> Course Assignments</h2>
+                    <p>Complete these assignments to finish the course.</p>
+                    <div class="table-responsive">
+                        <% if (!assignments || assignments.length === 0) { %>
+                            <div class="empty-assignments">
+                                <i class="fas fa-tasks"></i>
+                                <h3>No Assignments Yet</h3>
+                                <p>No assignments available for this course. Complete the course content first!</p>
+                            </div>
+                        <% } else { %>
+                            <table class="assignments-table">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Description</th>
+                                        <th>Due Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% assignments.forEach(assignment => { %>
+                                        <tr data-id="<%= assignment.id %>" data-due-date="<%= assignment.due_date || '' %>" data-status="<%= assignment.status || 'pending' %>">
+                                            <td><strong><%= assignment.title %></strong></td>
+                                            <td><%= (assignment.description || '').length > 100 ? assignment.description.substring(0, 100) + '...' : assignment.description %></td>
+                                            <td><%= assignment.due_date || 'No due date' %></td>
+                                            <td>
+                                                <span class="status status-<%= assignment.status || 'pending' %>">
+                                                    <%= assignment.status ? assignment.status.charAt(0).toUpperCase() + assignment.status.slice(1) : 'Pending' %>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <% if (assignment.status === 'submitted') { %>
+                                                    <button class="btn btn-accent" onclick="viewSubmission(<%= assignment.id %>)">View Submission</button>
+                                                <% } else { %>
+                                                    <button class="btn btn-primary" onclick="startAssignment(<%= assignment.id %>)">Start Assignment</button>
+                                                <% } %>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Mobile menu toggle (Same as List Page)
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+
+        if (menuToggle && sidebar) {
+            menuToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('active');
+            });
+
+            // Close sidebar on outside click (mobile only)
+            document.addEventListener('click', (e) => {
+                if (window.innerWidth <= 1024 && sidebar.classList.contains('active') && 
+                    !sidebar.contains(e.target) && !menuToggle.contains(e.target)) {
+                    sidebar.classList.remove('active');
+                }
+            });
+        }
+
+        // Tab switching functionality
+        function switchTab(tabName) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            // Remove active class from all tab buttons
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            // Show selected tab content and activate button
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Update assignment statuses (check for overdue)
+        function updateAssignmentStatuses() {
+            const today = new Date().toISOString().slice(0, 10);  // YYYY-MM-DD
+            const rows = document.querySelectorAll('#assignments tr[data-due-date]');
+            rows.forEach(row => {
+                const dueDate = row.dataset.dueDate;
+                const status = row.dataset.status;
+                const statusEl = row.querySelector('.status');
+
+                if (status === 'pending' && dueDate && dueDate < today) {
+                    statusEl.textContent = 'Overdue';
+                    statusEl.className = 'status status-overdue';
+                    row.dataset.status = 'overdue';  // Update data attribute
+                }
+            });
+        }
+
+        // Start assignment (with confirmation)
+        function startAssignment(id) {
+            if (confirm('Are you ready to start this assignment? You can only submit once.')) {
+                window.location.href = `/assignment/${id}`;
+            }
+        }
+
+        // View submission (demo - integrate with backend)
+        function viewSubmission(id) {
+            alert(`Viewing submission for assignment ${id}. (Integrate with backend to load details.)`);
+            // Example: fetch(`/api/submission/${id}`).then(res => res.json()).then(data => { /* Update UI */ });
+        }
+
+        // Mark course as complete (demo - integrate with backend)
+        function markComplete() {
+            const progress = 100;  // Or calculate based on completion
+            alert(`Course "${'<%= course.title %>'}" marked as complete! Progress updated to ${progress}%.`);
+            
+            // Update UI immediately
+            const progressFill = document.querySelector('.progress-fill');
+            const progressText = document.querySelector('.course-meta span:last-child');
+            if (progressFill) progressFill.style.width = progress + '%';
+            if (progressText) progressText.textContent = progress + '% Complete';
+            
+            // Example backend integration:
+            // fetch('/api/update-progress', {
+            //     method: 'POST',
+            //     headers: { 'Content-Type': 'application/json' },
+            //     body: JSON.stringify({ courseId: <%= course.id %>, progress: progress })
+            // }).then(() => {
+            //     // Optional: location.reload();
+            // });
+        }
+
+        // Optional: Auto-play video on tab switch (if supported)
+        document.addEventListener('DOMContentLoaded', () => {
+            const videoPlayer = document.querySelector('video');
+            if (videoPlayer) {
+                videoPlayer.addEventListener('loadstart', () => {
+                    console.log('Video ready to play');
+                });
+            }
+            
+            // Initialize assignment statuses
+            updateAssignmentStatuses();
+        });
+    </script>
+</body>
+</html>

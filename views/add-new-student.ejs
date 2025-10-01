@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EduAdmin - Add New Student</title>
+  <style>
+    :root {
+      --primary-color: #4f46e5;
+      --secondary-color: #6366f1;
+      --accent-color: #10b981;
+      --warning-color: #f59e0b;
+      --danger-color: #ef4444;
+      --dark-color: #1f2937;
+      --light-color: #f9fafb;
+      --gray-color: #9ca3af;
+      --border-color: #e5e7eb;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f8fafc;
+      color: var(--dark-color);
+      line-height: 1.6;
+    }
+
+    .container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      padding: 20px;
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+      transition: transform 0.3s ease;
+      z-index: 1000;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      padding: 20px 0;
+      margin-bottom: 30px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: white;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 12px;
+      font-weight: bold;
+      color: var(--primary-color);
+    }
+
+    .logo-text {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .nav-menu {
+      list-style: none;
+    }
+
+    .nav-item {
+      margin-bottom: 8px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      text-decoration: none;
+      color: rgba(255, 255, 255, 0.9);
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    .nav-icon {
+      margin-right: 12px;
+      width: 20px;
+      text-align: center;
+    }
+
+    /* Main Content Styles */
+    .main-content {
+      flex: 1;
+      margin-left: 280px;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      margin-bottom: 30px;
+    }
+
+    .page-title {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--dark-color);
+    }
+
+    .user-menu {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .search-bar {
+      position: relative;
+    }
+
+    .search-input {
+      padding: 10px 15px 10px 40px;
+      border: 1px solid var(--border-color);
+      border-radius: 25px;
+      width: 250px;
+      font-size: 14px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray-color);
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+    }
+
+    /* Form Styles */
+    form {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    form h2 {
+      margin-bottom: 20px;
+      font-weight: 600;
+      color: var(--dark-color);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: var(--dark-color);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="date"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 10px 15px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.3s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="date"]:focus,
+    input[type="password"]:focus,
+    select:focus {
+      border-color: var(--primary-color);
+      outline: none;
+    }
+
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      background: var(--primary-color);
+      color: white;
+      transition: background 0.3s ease;
+    }
+
+    .btn:hover {
+      background: var(--secondary-color);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+
+      .main-content {
+        margin-left: 0;
+      }
+
+      .sidebar.active {
+        transform: translateX(0);
+      }
+
+      .menu-toggle {
+        display: block;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .search-input {
+        width: 200px;
+      }
+
+      .header {
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+      }
+
+      .user-menu {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--dark-color);
+    }
+
+    @media (max-width: 1024px) {
+      .menu-toggle {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">M</div>
+        <div class="logo-text">Mudrazat</div>
+      </div>
+
+      <ul class="nav-menu">
+        <li class="nav-item">
+            <a href="admin-dashboard" class="nav-link ">
+                <span class="nav-icon">📊</span>
+                Dashboard
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="admin-student" class="nav-link active">
+                <span class="nav-icon">👥</span>
+                Students
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="admin-instructors" class="nav-link">
+                <span class="nav-icon">🎓</span>
+                Instructors
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="admin-courses" class="nav-link">
+                <span class="nav-icon">📚</span>
+                Courses
+            </a>
+        </li>
+        <!--
+        <li class="nav-item">
+            <a href="admin-schedule" class="nav-link">
+                <span class="nav-icon">📅</span>
+                Schedule
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="#" class="nav-link">
+                <span class="nav-icon">💬</span>
+                Messages
+            </a>
+        </li-->
+        <li class="nav-item">
+            <a href="admin-analysics" class="nav-link">
+                <span class="nav-icon">📈</span>
+                Analytics
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="admin-setting" class="nav-link">
+                <span class="nav-icon">⚙️</span>
+                Settings
+            </a>
+        </li>
+    </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Header -->
+      <div class="header">
+        <h1 class="page-title">Add New Student</h1>
+        <div class="user-menu">
+          <button class="menu-toggle">☰</button>
+          <!--<div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" placeholder="Search students..." />
+          </div>-->
+          <div class="user-profile">
+            <div class="avatar">user</div>
+            <span><%= firstname %> <%= lastname %></span>
+          </div>
+        </div>
+      </div>
+
+      <form id="registerForm" class="toggle-forms" method="post" action="signin">
+        <input type="text" value="student" name="role" style="display: none;">
+        <div class="form-group">
+            <label for="registerName">First Name</label>
+            <input type="text" id="registerName" placeholder="Enter your full name" required name="firstName">
+            <div class="error-message" id="registerNameError">Please enter your full name</div>
+        </div>
+
+
+        <div class="form-group">
+            <label for="registerName">Middle Name</label>
+            <input type="text" id="registerName" placeholder="Enter your full name" name="middleName" required >
+            <div class="error-message" id="registerNameError">Please enter your middle name</div>
+        </div>
+
+
+        <div class="form-group">
+            <label for="registerName">Last Name</label>
+            <input type="text" id="registerName" placeholder="Enter your full name" name="lastName" required>
+            <div class="error-message" id="registerNameError">Please enter your last name</div>
+        </div>
+        
+        <div class="form-group">
+            <label for="registerEmail">Student Email</label>
+            <input type="email" id="registerEmail" placeholder="Enter your student email" name="email" required>
+            <div class="error-message" id="registerEmailError">Please enter a valid student email</div>
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Student Phone Number</label>
+            <input type="text" id="phone" name="phone" placeholder="Enter phone number" required/>
+          </div>
+        
+        <div class="form-group">
+            <label for="registerPassword">Password</label>
+            <input type="password" id="registerPassword" placeholder="Create a strong password" name="password" required>
+            <div class="error-message" id="registerPasswordError">Password must be at least 8 characters</div>
+        </div>
+        
+        <div class="form-group">
+            <label for="registerConfirmPassword">Confirm Password</label>
+            <input type="password" id="registerConfirmPassword" placeholder="Confirm your password" name="confirmPassword" required>
+            <div class="error-message" id="registerConfirmPasswordError">Passwords do not match</div>
+        </div>
+        
+       
+        
+        <button type="submit" class="btn btn-primary">Create Account</button>
+        
+        <div class="form-footer">
+             <a href="#" id="showLogin">Add Student</a>
+        </div>
+    </form>
+    </main>
+  </div>
+
+  <script>
+    // Toggle sidebar on mobile
+    document.querySelector('.menu-toggle').addEventListener('click', function () {
+      document.querySelector('.sidebar').classList.toggle('active');
+    });
+
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('click', function (event) {
+      const sidebar = document.querySelector('.sidebar');
+      const menuToggle = document.querySelector('.menu-toggle');
+
+      if (
+        window.innerWidth <= 1024 &&
+        !sidebar.contains(event.target) &&
+        !menuToggle.contains(event.target) &&
+        sidebar.classList.contains('active')
+      ) {
+        sidebar.classList.remove('active');
+      }
+    });
+
+
+    // Validate password
+    const password = document.getElementById('registerPassword');
+    password.addEventListener('input', () => {
+                const passwordError = document.getElementById('registerPasswordError');
+                if (!password.value || password.value.length < 8) {
+                    password.classList.add('error');
+                    passwordError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    password.classList.remove('error');
+                    passwordError.style.display = 'none';
+                }
+              });
+                
+                // Validate confirm password
+                const confirmPassword = document.getElementById('registerConfirmPassword');
+                const confirmPasswordError = document.getElementById('registerConfirmPasswordError');
+                confirmPassword.addEventListener('input', () => {
+                if (confirmPassword.value !== password.value) {
+                    confirmPassword.classList.add('error');
+                    confirmPasswordError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    confirmPassword.classList.remove('error');
+                    confirmPasswordError.style.display = 'none';
+                }
+              });
+                
+  </script>
+</body>
+</html>

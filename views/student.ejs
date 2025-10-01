@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Connect - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --warning: #ef4444;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray: #64748b;
+        }
+        
+        body {
+            background: #f1f5f9;
+            min-height: 100vh;
+        }
+        
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            width: 280px;
+            background: white;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+        
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 20px;
+        }
+        
+        .sidebar-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: var(--gray);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background: #f8fafc;
+            color: var(--primary);
+            border-left-color: var(--primary);
+        }
+        
+        .nav-item i {
+            width: 24px;
+            margin-right: 12px;
+        }
+        
+        .nav-badge {
+            margin-left: auto;
+            background: var(--primary);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .user-info {
+            flex: 1;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+        
+        .user-email {
+            color: var(--gray);
+            font-size: 0.8rem;
+        }
+        
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 20px;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+        
+        .welcome-text h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+        
+        .welcome-text p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .search-bar {
+            position: relative;
+        }
+        
+        .search-input {
+            padding: 12px 15px 12px 45px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            width: 300px;
+            font-size: 0.9rem;
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+        
+        .notification-bell {
+            position: relative;
+            background: #f8fafc;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--dark);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .notification-bell:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--warning);
+            color: white;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            font-size: 1.2rem;
+        }
+        
+        .stat-icon.courses { background: rgba(79, 70, 229, 0.1); color: var(--primary); }
+        .stat-icon.assignments { background: rgba(239, 68, 68, 0.1); color: var(--warning); }
+        .stat-icon.grades { background: rgba(16, 185, 129, 0.1); color: var(--secondary); }
+        .stat-icon.attendance { background: rgba(245, 158, 11, 0.1); color: var(--accent); }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .card-action {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .card-action:hover {
+            text-decoration: underline;
+        }
+        
+        /* Upcoming Assignments */
+        .assignment-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        
+        .assignment-item:last-child {
+            border-bottom: none;
+        }
+        
+        .assignment-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(79, 70, 229, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            margin-right: 15px;
+        }
+        
+        .assignment-info {
+            flex: 1;
+        }
+        
+        .assignment-title {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+        
+        .assignment-course {
+            color: var(--gray);
+            font-size: 0.8rem;
+        }
+        
+        .assignment-due {
+            text-align: right;
+        }
+        
+        .due-date {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+        
+        .due-label {
+            color: var(--gray);
+            font-size: 0.8rem;
+        }
+        
+        .urgent {
+            color: var(--warning);
+        }
+        
+        /* Recent Grades */
+        .grade-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        
+        .grade-item:last-child {
+            border-bottom: none;
+        }
+        
+        .grade-course {
+            flex: 1;
+        }
+        
+        .grade-title {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+        
+        .grade-type {
+            color: var(--gray);
+            font-size: 0.8rem;
+        }
+        
+        .grade-score {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--secondary);
+        }
+        
+        .grade-percentage {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--secondary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        /* Calendar */
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+        
+        .calendar-header {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .calendar-day {
+            text-align: center;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .calendar-day:hover {
+            background: #f8fafc;
+        }
+        
+        .calendar-day.current {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .calendar-day.has-event {
+            position: relative;
+        }
+        
+        .calendar-day.has-event::after {
+            content: '';
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+        }
+        
+        .day-name {
+            font-weight: 600;
+            color: var(--gray);
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        /* Responsive Design */
+        .mobile-menu-btn {
+            display: none;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 15px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .search-input {
+                width: 200px;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .search-input {
+                width: 100%;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h1><i class="fas fa-graduation-cap"></i> Mudrazat</h1>
+            </div>
+            
+            <a href="student.html" class="nav-item active">
+                <i class="fas fa-home"></i>
+                Dashboard
+            </a>
+            
+            <a href="my-course.html" class="nav-item">
+                <i class="fas fa-book"></i>
+                Courses
+            </a>
+            
+            <a href="assignment.html" class="nav-item">
+                <i class="fas fa-tasks"></i>
+                Assignments
+            </a>
+            
+            <a href="grade.html" class="nav-item">
+                <i class="fas fa-chart-bar"></i>
+                Grades
+            </a>
+            
+            <a href="profile.html" class="nav-item">
+                <i class="fas fa-user"></i>
+                Profile
+            </a>
+            
+            <a href="settings.html" class="nav-item">
+                <i class="fas fa-cog"></i>
+                Settings
+            </a>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar"><%= firstname.charAt(0).toUpperCase() + lastname.charAt(0).toUpperCase() %></div>
+                    <div class="user-info">
+                        <div class="user-name"><%= firstname %> <%= lastname %></div>
+                        <div class="user-email"><%= email %></div>
+                    </div>
+                    <a href="/logout" class="text-gray-400 hover:text-red-500">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                     
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <button class="mobile-menu-btn" id="menuToggle">
+                <i class="fas fa-bars"></i> Menu
+            </button>
+            
+            <div class="header">
+                <div class="welcome-text">
+                    <h2>Welcome back, <%= firstname %>!</h2>
+                    <p>Here's your academic overview for today</p>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="search-bar">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" class="search-input" placeholder="Search courses, assignments...">
+                    </div>
+                    
+                    <div class="notification-bell">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stats Overview -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon courses">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div class="stat-value">5</div>
+                    <div class="stat-label">Active Courses</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon assignments">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <div class="stat-value">3</div>
+                    <div class="stat-label">Pending Assignments</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon grades">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-value">87.5%</div>
+                    <div class="stat-label">Overall Average</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon attendance">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="stat-value">96%</div>
+                    <div class="stat-label">Attendance Rate</div>
+                </div>
+            </div>
+            
+            <!-- Main Dashboard Grid -->
+            <div class="dashboard-grid">
+                <!-- Upcoming Assignments -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Upcoming Assignments</h3>
+                        <a href="#" class="card-action">View All</a>
+                    </div>
+                    
+                    <div class="assignment-item">
+                        <div class="assignment-icon">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div class="assignment-info">
+                            <div class="assignment-title">Calculus Problem Set #4</div>
+                            <div class="assignment-course">Mathematics 101</div>
+                        </div>
+                        <div class="assignment-due">
+                            <div class="due-date urgent">Tomorrow</div>
+                            <div class="due-label">11:59 PM</div>
+                        </div>
+                    </div>
+                    
+                    <div class="assignment-item">
+                        <div class="assignment-icon">
+                            <i class="fas fa-microscope"></i>
+                        </div>
+                        <div class="assignment-info">
+                            <div class="assignment-title">Lab Report - Experiment 3</div>
+                            <div class="assignment-course">Physics 201</div>
+                        </div>
+                        <div class="assignment-due">
+                            <div class="due-date">3 days</div>
+                            <div class="due-label">Friday</div>
+                        </div>
+                    </div>
+                    
+                    <div class="assignment-item">
+                        <div class="assignment-icon">
+                            <i class="fas fa-laptop-code"></i>
+                        </div>
+                        <div class="assignment-info">
+                            <div class="assignment-title">Web Development Project</div>
+                            <div class="assignment-course">Computer Science 301</div>
+                        </div>
+                        <div class="assignment-due">
+                            <div class="due-date">1 week</div>
+                            <div class="due-label">Next Monday</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Grades -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Recent Grades</h3>
+                        <a href="#" class="card-action">View All</a>
+                    </div>
+                    
+                    <div class="grade-item">
+                        <div class="grade-course">
+                            <div class="grade-title">Midterm Examination</div>
+                            <div class="grade-type">History 202</div>
+                        </div>
+                        <div class="grade-score">92%</div>
+                        <span class="grade-percentage">A</span>
+                    </div>
+                    
+                    <div class="grade-item">
+                        <div class="grade-course">
+                            <div class="grade-title">Essay Submission</div>
+                            <div class="grade-type">English 101</div>
+                        </div>
+                        <div class="grade-score">85%</div>
+                        <span class="grade-percentage">B+</span>
+                    </div>
+                    
+                    <div class="grade-item">
+                        <div class="grade-course">
+                            <div class="grade-title">Programming Assignment</div>
+                            <div class="grade-type">Computer Science 301</div>
+                        </div>
+                        <div class="grade-score">95%</div>
+                        <span class="grade-percentage">A</span>
+                    </div>
+                    
+                    <div class="grade-item">
+                        <div class="grade-course">
+                            <div class="grade-title">Quiz #2</div>
+                            <div class="grade-type">Mathematics 101</div>
+                        </div>
+                        <div class="grade-score">78%</div>
+                        <span class="grade-percentage">C+</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Calendar Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">This Week's Schedule</h3>
+                    <a href="#" class="card-action">View Full Calendar</a>
+                </div>
+                
+                <div class="calendar-header">
+                    <div>October 2023</div>
+                    <div>
+                        <button class="btn-sm"><i class="fas fa-chevron-left"></i></button>
+                        <button class="btn-sm"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+                
+                <div class="calendar">
+                    <div class="day-name">Mon</div>
+                    <div class="day-name">Tue</div>
+                    <div class="day-name">Wed</div>
+                    <div class="day-name">Thu</div>
+                    <div class="day-name">Fri</div>
+                    <div class="day-name">Sat</div>
+                    <div class="day-name">Sun</div>
+                    
+                    <div class="calendar-day">16</div>
+                    <div class="calendar-day">17</div>
+                    <div class="calendar-day">18</div>
+                    <div class="calendar-day">19</div>
+                    <div class="calendar-day current">20</div>
+                    <div class="calendar-day">21</div>
+                    <div class="calendar-day">22</div>
+                </div>
+                
+                <div style="margin-top: 20px; padding: 15px; background: #f8fafc; border-radius: 12px;">
+                    <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                        <div style="width: 12px; height: 12px; background: var(--primary); border-radius: 50%; margin-right: 10px;"></div>
+                        <div style="font-weight: 600;">Today's Classes</div>
+                    </div>
+                    
+                    <div style="display: grid; gap: 10px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px; background: white; border-radius: 8px;">
+                            <div>
+                                <div style="font-weight: 600;">Mathematics 101</div>
+                                <div style="font-size: 0.8rem; color: var(--gray);">9:00 AM - 10:30 AM</div>
+                            </div>
+                            <div style="color: var(--primary);">Room 302</div>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px; background: white; border-radius: 8px;">
+                            <div>
+                                <div style="font-weight: 600;">Computer Science 301</div>
+                                <div style="font-size: 0.8rem; color: var(--gray);">2:00 PM - 3:30 PM</div>
+                            </div>
+                            <div style="color: var(--primary);">Lab B</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mobile menu toggle
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+        });
+        
+        // Update current date and time
+        function updateDateTime() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateString = now.toLocaleDateString('en-US', options);
+            const timeString = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            
+            // Update welcome message with current time
+            const welcomeText = document.querySelector('.welcome-text p');
+            if (welcomeText) {
+                welcomeText.textContent = `Today is ${dateString} • ${timeString}`;
+            }
+        }
+        
+        // Update time every minute
+        updateDateTime();
+        setInterval(updateDateTime, 60000);
+        
+        // Simulate loading animation for better UX
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.stat-card, .card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+        
+        // Notification bell interaction
+        const notificationBell = document.querySelector('.notification-bell');
+        if (notificationBell) {
+            notificationBell.addEventListener('click', function() {
+                alert('You have 3 new notifications!\n• New assignment posted\n• Grade updated\n• Class cancellation');
+            });
+        }
+    </script>
+</body>
+</html>
+

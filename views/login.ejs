@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Connect - Login & Register</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray: #64748b;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            width: 100%;
+            max-width: 1000px;
+            min-height: 600px;
+            display: flex;
+        }
+        
+        .illustration-section {
+            flex: 1;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .illustration-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="5" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="80" r="8" fill="rgba(255,255,255,0.1)"/><circle cx="40" cy="70" r="6" fill="rgba(255,255,255,0.1)"/><circle cx="70" cy="30" r="4" fill="rgba(255,255,255,0.1)"/></svg>');
+            background-size: 200px 200px;
+        }
+        
+        .form-section {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .form-container {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .logo h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .logo p {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        .form-group input.error {
+            border-color: #ef4444;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+        }
+        
+        .error-message {
+            color: #ef4444;
+            font-size: 0.8rem;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.4);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .form-footer {
+            text-align: center;
+            margin-top: 30px;
+            color: var(--gray);
+        }
+        
+        .form-footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .forgot-password {
+            display: block;
+            text-align: right;
+            margin-top: 10px;
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+        
+        .social-login {
+            margin: 30px 0;
+            text-align: center;
+        }
+        
+        .social-login p {
+            color: var(--gray);
+            margin-bottom: 15px;
+            position: relative;
+        }
+        
+        .social-login p::before,
+        .social-login p::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 40%;
+            height: 1px;
+            background: #e2e8f0;
+        }
+        
+        .social-login p::before {
+            left: 0;
+        }
+        
+        .social-login p::after {
+            right: 0;
+        }
+        
+        .social-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .social-btn {
+            padding: 12px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+        }
+        
+        .social-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        .toggle-forms {
+            display: none;
+        }
+        
+        .student-illustration {
+            width: 100%;
+            max-width: 300px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .features {
+            margin-top: 30px;
+            text-align: center;
+        }
+        
+        .feature {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        
+        .feature-icon {
+            background: rgba(255, 255, 255, 0.2);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .feature-text {
+            flex: 1;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                max-width: 400px;
+            }
+            
+            .illustration-section {
+                display: none;
+            }
+            
+            .form-section {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Illustration Section -->
+        <div class="illustration-section">
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/d84e67ba-325d-443a-9b39-4f67a181e1f9.png" alt="Modern student learning interface showing digital books, graduation cap, and academic tools on a tablet screen" class="student-illustration" onerror="this.style.display='none'">
+            
+            <h2 style="font-size: 2rem; margin-bottom: 20px; z-index: 1;">Welcome  Students</h2>
+            <p style="text-align: center; margin-bottom: 30px; opacity: 0.9; z-index: 1;">Your all-in-one platform for academic success and collaboration</p>
+            
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-icon">📚</div>
+                    <div class="feature-text">Access all your courses and materials</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">📝</div>
+                    <div class="feature-text">Track assignments and deadlines</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">👥</div>
+                    <div class="feature-text">Collaborate with classmates and teachers</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Form Section -->
+        <div class="form-section">
+            <div class="form-container">
+                <div class="logo">
+                    <h1>Mudrazat</h1>
+                    <p>Sign in to your student account</p>
+                </div>
+                
+                <!-- Login Form -->
+                <form id="loginForm" class="toggle-forms" style="display: block;" method="post" action="dashboard">
+                    
+                    <div class="form-group">
+                        <label for="loginEmail">Email Address</label>
+                        <input type="email" id="loginEmail" placeholder="Enter your student email" name="email" required>
+                        <div class="error-message" id="loginEmailError">Please enter a valid email address</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter your password" name="password" required>
+                        <div class="error-message" id="loginPasswordError">Password is required</div>
+                    </div>
+                    
+                    <a href="#" class="forgot-password">Forgot password?</a>
+                    
+                    <button type="submit" class="btn btn-primary" style="margin-top: 20px;">Sign In</button>
+                    
+                    <div class="social-login">
+                        <p>Or continue with</p>
+                        <div class="social-buttons">
+                            <button type="button" class="social-btn">Google</button>
+                            <button type="button" class="social-btn">Microsoft</button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-footer">
+                        Don't have an account? <a href="#" id="showRegister">Sign up now</a>
+                    </div>
+                </form>
+                
+                <!-- Register Form -->
+                <form id="registerForm" class="toggle-forms" method="post" action="signin">
+                    <input type="text" value="student" name="role" style="display: none;">
+                    <div class="form-group">
+                        <label for="registerName">First Name</label>
+                        <input type="text" id="registerName" placeholder="Enter your full name" required name="firstName">
+                        <div class="error-message" id="registerNameError">Please enter your full name</div>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="registerName">Middle Name</label>
+                        <input type="text" id="registerName" placeholder="Enter your full name" name="middleName" required >
+                        <div class="error-message" id="registerNameError">Please enter your middle name</div>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="registerName">Last Name</label>
+                        <input type="text" id="registerName" placeholder="Enter your full name" name="lastName" required>
+                        <div class="error-message" id="registerNameError">Please enter your last name</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="registerEmail">Student Email</label>
+                        <input type="email" id="registerEmail" placeholder="Enter your student email" name="email" required>
+                        <div class="error-message" id="registerEmailError">Please enter a valid student email</div>
+                    </div>
+
+                    
+        <div class="form-group">
+            <label for="registerEmail">Phone</label>
+            <input type="phone" id="phone" placeholder="Enter your student email" name="phone" required>
+            
+        </div>
+                    
+                    <div class="form-group">
+                        <label for="registerPassword">Password</label>
+                        <input type="password" id="registerPassword" placeholder="Create a strong password" name="password" required>
+                        <div class="error-message" id="registerPasswordError">Password must be at least 8 characters</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="registerConfirmPassword">Confirm Password</label>
+                        <input type="password" id="registerConfirmPassword" placeholder="Confirm your password" name="confirmPassword" required>
+                        <div class="error-message" id="registerConfirmPasswordError">Passwords do not match</div>
+                    </div>
+                    
+                   
+                    
+                    <button type="submit" class="btn btn-primary">Create Account</button>
+                    
+                    <div class="form-footer">
+                        Already have an account? <a href="#" id="showLogin">Sign in</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const showRegister = document.getElementById('showRegister');
+            const showLogin = document.getElementById('showLogin');
+            
+            // Toggle between forms
+            showRegister.addEventListener('click', function() {
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+                document.querySelector('.logo p').textContent = 'Create your student account';
+            });
+            
+            showLogin.addEventListener('click', function() {
+             
+                registerForm.style.display = 'none';
+                loginForm.style.display = 'block';
+                document.querySelector('.logo p').textContent = 'Sign in to your student account';
+            });
+            
+            // Login form validation
+            loginForm.addEventListener('submit', function() {
+                
+                let isValid = true;
+                
+                // Validate email
+                const email = document.getElementById('loginEmail');
+                const emailError = document.getElementById('loginEmailError');
+                if (!email.value || !isValidEmail(email.value)) {
+                    email.classList.add('error');
+                    emailError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    email.classList.remove('error');
+                    emailError.style.display = 'none';
+                }
+                
+                // Validate password
+                const password = document.getElementById('loginPassword');
+                const passwordError = document.getElementById('loginPasswordError');
+                if (!password.value) {
+                    password.classList.add('error');
+                    passwordError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    password.classList.remove('error');
+                    passwordError.style.display = 'none';
+                }
+                
+                if (isValid) {
+                   
+                }
+            });
+            
+            // Register form validation
+            registerForm.addEventListener('submit', function() {
+               
+                let isValid = true;
+                
+                // Validate name
+                const name = document.getElementById('registerName');
+                const nameError = document.getElementById('registerNameError');
+                if (!name.value) {
+                    name.classList.add('error');
+                    nameError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    name.classList.remove('error');
+                    nameError.style.display = 'none';
+                }
+                
+                // Validate email
+                const email = document.getElementById('registerEmail');
+                const emailError = document.getElementById('registerEmailError');
+                if (!email.value || !isValidEmail(email.value)) {
+                    email.classList.add('error');
+                    emailError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    email.classList.remove('error');
+                    emailError.style.display = 'none';
+                }
+                
+                // Validate password
+                const password = document.getElementById('registerPassword');
+                const passwordError = document.getElementById('registerPasswordError');
+                if (!password.value || password.value.length < 8) {
+                    password.classList.add('error');
+                    passwordError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    password.classList.remove('error');
+                    passwordError.style.display = 'none';
+                }
+                
+                // Validate confirm password
+                const confirmPassword = document.getElementById('registerConfirmPassword');
+                const confirmPasswordError = document.getElementById('registerConfirmPasswordError');
+                if (confirmPassword.value !== password.value) {
+                    confirmPassword.classList.add('error');
+                    confirmPasswordError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    confirmPassword.classList.remove('error');
+                    confirmPasswordError.style.display = 'none';
+                }
+                
+                // Validate student ID
+                const studentId = document.getElementById('registerStudentId');
+                const studentIdError = document.getElementById('registerStudentIdError');
+                if (!studentId.value) {
+                    studentId.classList.add('error');
+                    studentIdError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    studentId.classList.remove('error');
+                    studentIdError.style.display = 'none';
+                }
+                
+                if (isValid) {
+                    // Simulate registration process
+                    alert('Registration successful! Welcome to Student Connect!');
+                    registerForm.style.display = 'none';
+                    loginForm.style.display = 'block';
+                    document.querySelector('.logo p').textContent = 'Sign in to your student account';
+                    registerForm.reset();
+                }
+            });
+            
+            // Email validation function
+            function isValidEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+            
+            // Add real-time validation
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    this.classList.remove('error');
+                    const errorElement = document.getElementById(this.id + 'Error');
+                    if (errorElement) {
+                        errorElement.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LearnHub - Online Course Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #000000 0%, #334155 100%);
+        }
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .tab.active {
+            border-bottom: 3px solid #3b82f6;
+            color: #3b82f6;
+        }
+        .drawer {
+            transition: all 0.3s ease;
+            transform: translateX(-100%);
+        }
+        .drawer.open {
+            transform: translateX(0);
+        }
+        .modal {
+            transition: all 0.3s ease;
+            opacity: 0;
+            visibility: hidden;
+        }
+        .modal.open {
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans">
+    <!-- Main App Container -->
+    <div id="app" class="flex flex-col min-h-screen">
+        <!-- Navigation -->
+        <nav class="gradient-bg text-white shadow-lg">
+            <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <img src="https://placehold.co/40x40" alt="LearnHub logo featuring a blue graduation cap icon on white background" class="h-10 w-10 rounded-lg">
+                    <span class="text-xl font-bold">Mudrazat</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="login" class="hover:text-blue-300 transition" :class="{'text-blue-300': isStudentView}">Student Portal</a>
+                    <a href="admin-login" class="hover:text-blue-300 transition" :class="{'text-blue-300': !isStudentView}">Admin Dashboard</a>
+                    <!--
+                    <button v-if="isLoggedIn" @click="logout" class="bg-green-500 hover:bg-green-600 px-4 py-2 rounded-lg transition">Register</button>
+                -->
+                    <!--
+                    <button v-else @click="showLoginModal = true" class="bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded-lg transition">Login</button>
+                </div>
+                <button @click="isMobileMenuOpen = !isMobileMenuOpen" class="md:hidden text-2xl">
+                    <i class="fas fa-bars"></i>
+                </button>
+            -->
+            </div>
+        </nav>
+
+        <!-- Mobile Menu -->
+        <div class="md:hidden bg-gray-800 text-white shadow-lg" x-show="isMobileMenuOpen" x-transition>
+            <div class="container mx-auto px-4 py-2 flex flex-col space-y-3">
+                <a href="login" class="hover:text-blue-300 transition" :class="{'text-blue-300': isStudentView}">Student Portal</a>
+                <a href="admin-login" class="hover:text-blue-300 transition" :class="{'text-blue-300': !isStudentView}">Admin Dashboard</a>
+                <!--
+                <button v-if="isLoggedIn" @click="logout" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg text-left transition">Logout</button>
+            -->
+                <!--
+                <button v-else @click="showLoginModal = true" class="bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded-lg text-left transition">Login</button>
+            -->
+            </div>
+        
+        </div>
+
+        <!-- Main Content -->
+        <main class="flex-grow container mx-auto px-4 py-8">
+            <!-- Student View -->
+            <div v-if="isStudentView" class="student-view">
+                <!-- Hero Section -->
+                <section class="gradient-bg text-white rounded-xl p-8 mb-12">
+                    <div class="max-w-3xl mx-auto text-center">
+                        <h1 class="text-4xl md:text-5xl font-bold mb-4">Expand Your Knowledge</h1>
+                        <p class="text-xl mb-8">Access high-quality courses taught by industry experts and accelerate your career growth.</p>
+                        <div class="relative max-w-md mx-auto">
+                            <input type="text" placeholder="Search courses..." class="w-full px-4 py-3 rounded-lg focus:outline-none text-gray-800">
+                            <button class="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Featured Courses -->
+                <section class="mb-12">
+                    <h2 class="text-2xl font-bold mb-6">Featured Courses</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Course Card 1 -->
+                        <div v-for="course in featuredCourses" :key="course.id" class="bg-white rounded-xl shadow-md overflow-hidden course-card transition">
+                            <div class="relative pb-48 overflow-hidden">
+                                <img :src="course.image" :alt="course.name" class="absolute h-full w-full object-cover">
+                            </div>
+                            <div class="p-6">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="text-xl font-bold">{{ course.name }}</h3>
+                                    <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">{{ course.category }}</span>
+                                </div>
+                                <p class="text-gray-600 mb-4">{{ course.description }}</p>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center">
+                                        <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                        <span>{{ course.rating }}</span>
+                                    </div>
+                                    <button @click="enrollCourse(course)" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition">Enroll</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+<!-- All Courses -->
+<section class="mb-12">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold">All Courses</h2>
+        <select v-model="selectedCategory" class="border rounded-lg px-3 py-2">
+            <option value="all">All Categories</option>
+            <option v-for="category in categories" :key="category" :value="category">
+                {{ category }}
+            </option>
+        </select>
+    </div>
+
+    <!-- Courses Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        <div v-for="course in filteredCourses" :key="course.id" class="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow">
+            <img :src="course.image" alt="Course Image" class="w-full h-48 object-cover">
+            <div class="p-4">
+                <h3 class="text-lg font-bold mb-2">{{ course.title }}</h3>
+                <p class="text-gray-600 text-sm mb-4">{{ course.description }}</p>
+                <div class="flex justify-between items-center">
+                    <span class="text-blue-600 font-semibold">{{ course.price | currency }}</span>
+                    <button @click="enroll(course.id)" class="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700">
+                        Enroll
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
